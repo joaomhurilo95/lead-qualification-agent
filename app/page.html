@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Qualification Agent</title>
+<style>
+:root{--paper:#F4F3EF;--ink:#1B1C1E;--muted:#5F6368;--line:#DEDCD5;--accent:#2E4A62}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.page{max-width:1480px;margin:auto;padding:0 28px 48px}
+header{display:flex;gap:28px;align-items:center;flex-wrap:wrap;padding:22px 0 16px}
+h1{margin:0;font-size:22px}h2{margin:0;font-size:19px}h3{margin:20px 0 6px;font-size:14px}p{margin:0}.muted{color:var(--muted)}
+nav{display:flex;gap:4px;margin-left:auto}nav button{border:0;background:none;padding:8px 16px;font:inherit;font-weight:600;color:var(--muted);border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--accent);color:#fff}
+.notice{padding:10px 16px;background:#E7EDF2;border-radius:8px;margin-bottom:18px}
+.wait{background:#FBE9CC}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar .end{margin-left:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.scroll{overflow-x:auto;padding:0}
+button.main,button.light{padding:8px 16px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.light{background:#fff;color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+button.text{border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:2px 4px}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}#data td{min-width:92px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid #C9C6BE;border-radius:7px;font:inherit;background:#fff;color:inherit}
+#data input,#data textarea,#data select{border-color:transparent;resize:none}#data td:hover input,#data td:hover textarea,#data td:hover select{border-color:#C9C6BE}
+input[type=checkbox]{width:auto;margin-right:8px}.invalid{border-color:#B3261E!important;background:#FDF0EE}
+label.field{display:block;font-weight:600;margin-top:14px}label.field small{font-weight:400;color:var(--muted)}label.check{display:block;margin:5px 0}
+:focus-visible{outline:3px solid #7FA6CC;outline-offset:1px}.error{color:#B3261E;font-weight:600}
+.tag{display:inline-block;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:#ECEBE6;color:#4A4D52}
+.c0{background:#DFE9F6;color:#1D4A80}.c1{background:#DCEFE3;color:#17573A}.c3{background:#EDE4F5;color:#573480}.review{background:#FBE9CC;color:#7A4B00}
+.results{display:grid;gap:12px}.result{display:grid;grid-template-columns:240px 1fr 300px;gap:6px 24px;padding:16px 22px}.result .tag{margin-top:6px}
+.result summary{color:var(--accent);cursor:pointer;margin-top:6px}.result ol{margin:6px 0 0;padding-left:22px}.result li{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.counts{display:flex;gap:28px;flex-wrap:wrap}.counts b{display:block;font-size:22px;line-height:1.2}
+.editor{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 32px}.rule{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 34px;gap:6px;margin-bottom:6px}.question{grid-template-columns:minmax(0,1fr) minmax(0,3fr) 34px}
+.fixed{white-space:pre-line;font-size:14px;color:var(--muted);background:var(--paper);border-radius:8px;padding:12px 16px}
+.wide{grid-column:1/-1}[hidden]{display:none!important}
+@media(max-width:900px){.result,.editor{grid-template-columns:1fr}.rule,.question{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><div class="page">
+<header>
+  <h1>Lead Qualification Agent</h1><span class="muted" id="model"></span>
+  <nav role="tablist"><button role="tab" data-tab="classify">Classify</button><button role="tab" data-tab="database">Database</button><button role="tab" data-tab="agents">Agents</button></nav>
+</header>
+<p class="notice">This is a demo with fictional leads. Edit any prompt or any value and see what changes. The answers are always text, and no message is sent to anyone.</p>
+
+<p class="notice wait" id="model-wait" role="status" hidden>The AI model is getting ready. The first time, it is downloaded to this computer (1.3 GB), which can take several minutes. You can already edit the data and the agents: the leads you send to the queue are classified as soon as it is ready.</p>
+
+<section id="classify">
+  <div class="bar"><label>Agent <select id="agent-choice" style="width:220px"></select></label>
+    <button class="main" id="run">Classify all the leads</button><button class="light" id="stop" hidden>Stop</button><span class="muted" id="progress" aria-live="polite"></span>
+    <div class="counts end" id="counts"></div></div>
+  <div class="results" id="results"></div>
+</section>
+
+<section id="database" hidden>
+  <div class="bar"><button class="main" id="add-lead">Add a row</button><span class="muted">Click a cell to change it. A new row wakes the agents marked to run on new leads.</span><button class="light end" id="reset">Restore the examples</button></div>
+  <p class="error" id="data-error" role="alert"></p>
+  <div class="card scroll"><table id="data"><thead><tr></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="agents" hidden>
+  <div class="bar" id="agent-list"></div>
+  <form class="card editor" id="agent-form">
+    <div>
+      <label class="field">Name<input name="name" required maxlength="120"></label>
+      <label class="field">Prompt <small>What the agent has to do, in your words</small><textarea name="prompt" rows="19" required maxlength="6000"></textarea></label>
+    </div>
+    <div>
+      <label class="field">Labels <small>Possible answers, separated by commas</small><input name="labels" required></label>
+      <p class="muted">NEEDS REVIEW always exists: the agent uses it to ask for a person.</p>
+      <h3>What it can read</h3><div id="tool-choices"></div>
+      <h3>When it works</h3><label class="check"><input type="checkbox" name="runs_on_new_leads">Also by itself, when a new lead arrives</label>
+      <h3>Always added to the prompt</h3><p class="fixed" id="fixed"></p>
+    </div>
+    <div class="wide"><h3>Questions it answers first</h3><p class="muted" style="margin-bottom:10px">Yes or no, before choosing the label. A safety rule can use the answer.</p>
+      <div id="questions"></div><button type="button" class="light" id="add-question">Add a question</button>
+      <h3>Safety rules</h3><p class="muted" style="margin-bottom:10px">Checked by code after each answer. The agent cannot ignore them, whatever the prompt or a message says. When two rules disagree, the first one wins.</p>
+      <div id="rules"></div><button type="button" class="light" id="add-rule">Add a rule</button>
+      <p class="error" id="agent-error" role="alert"></p>
+      <div class="bar" style="margin:18px 0 0"><button class="main">Save the agent</button><span id="saved" class="muted" role="status"></span><button type="button" class="text end" id="delete-agent">Delete this agent</button></div></div>
+  </form>
+</section>
+</div>
+<script>
+const byId = id => document.getElementById(id);
+const COLUMN_NAMES = {company: 'Company', what_it_does: 'What it does', contact_role: 'Contact role', employees: 'Employees', annual_revenue_usd: 'Annual revenue (US$)', country: 'Country',
+  message: 'Message', trial_tickets_answered: 'Trial: tickets answered', trial_teammates_invited: 'Trial: teammates invited', already_customer: 'Already a customer'};
+const NUMBERS = {employees: 1, annual_revenue_usd: 0, trial_tickets_answered: 0, trial_teammates_invited: 0};
+const TOOL_NAMES = {read_lead: 'Read the lead', read_trial_usage: 'Read the free trial', check_customer: 'Checked if it is a customer', answer_questions: 'Answered the questions', submit_answer: 'Wrote the answer'};
+const REVIEW = 'NEEDS REVIEW';
+const nameColumn = name => COLUMN_NAMES[name] || (name[0].toUpperCase() + name.slice(1)).replaceAll('_', ' ');
+let state = {agents: [], leads: [], queue: [], results: []}, options = {}, lastState = '', editedAgent = null;
+
+// Text always enters the page as text, never as HTML: neither a lead nor the model can draw or run anything here.
+function element(tag, text, className) { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; }
+function choices(select, values, chosen) { select.replaceChildren(...values.map(([value, name]) => { const option = element('option', name); option.value = value; option.selected = value === chosen; return option; })); return select; }
+async function call(address, method = 'GET', body) {
+  const response = await fetch(address, {method, headers: body ? {'Content-Type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  const answer = await response.json();
+  if (!response.ok) throw new Error(Array.isArray(answer.detail) ? answer.detail.map(d => `${COLUMN_NAMES[d.loc.at(-1)] || ''} ${d.msg}`.trim()).join('. ') : answer.detail);
+  return answer;
+}
+const chosenAgent = () => state.agents.find(agent => agent.agent_id === Number(byId('agent-choice').value));
+const formatNumber = value => value.toLocaleString('en-US');
+const describe = result => result.problem ? `${result.label}: refused. ${result.problem}` : result.error || Object.entries(result).filter(([k, v]) => v !== null && v !== '' && v !== 'not informed' && k !== 'accepted' && k !== 'message')
+  .map(([k, v]) => `${nameColumn(k).toLowerCase()} ${typeof v === 'number' ? formatNumber(v) : v === true ? 'yes' : v === false ? 'no' : v}`).join(', ');
+
+function tag(label, agent) { const position = agent.labels.indexOf(label); return element('span', label, 'tag ' + (label === REVIEW ? 'review' : 'c' + position)); }
+
+function drawResults() {
+  byId('model-wait').hidden = state.model_ready !== false;
+  const agent = chosenAgent(); if (!agent) { byId('results').replaceChildren(); byId('counts').replaceChildren(); return; }
+  const mine = state.results.filter(r => r.agent_id === agent.agent_id), queued = state.queue.filter(q => q.agent_id === agent.agent_id);
+  byId('progress').textContent = state.queue.length ? `${state.queue.length} left in the queue` : '';
+  byId('stop').hidden = !state.queue.length; byId('run').disabled = queued.length > 0;
+  byId('counts').replaceChildren(...[...agent.labels, REVIEW].map(label => { const box = element('div', null, 'muted'); box.append(element('b', mine.filter(r => r.label === label).length), label); return box; }));
+  const openLeads = new Set([...document.querySelectorAll('.result details[open]')].map(d => d.dataset.lead));
+  byId('results').replaceChildren(...state.leads.map(lead => {
+    const result = mine.find(r => r.lead_id === lead.lead_id), task = queued.find(q => q.lead_id === lead.lead_id);
+    const card = element('article', null, 'card result'), left = element('div'), middle = element('div'), right = element('div');
+    left.append(element('h2', lead.company), element('p', [lead.employees && formatNumber(lead.employees) + ' employees', lead.country].filter(Boolean).join(', ') || 'Size and country not informed', 'muted'));
+    if (task) left.append(element('span', task.status === 'working' ? 'Working…' : 'Waiting', 'tag'));
+    else if (result) left.append(tag(result.label, agent));
+    if (result && !task) {
+      middle.append(element('p', result.explanation));
+      if (result.review_reason) middle.append(element('p', result.review_reason, 'muted'));
+      if (result.outdated) middle.append(element('p', 'The prompt or the data changed after this answer. Classify again.', 'error'));
+      const details = element('details'), list = element('ol'); details.dataset.lead = lead.lead_id; details.open = openLeads.has(String(lead.lead_id));
+      details.append(element('summary', 'What the agent did'), list, element('p', `${result.duration_seconds} seconds, ${formatNumber(result.tokens)} tokens`, 'muted'));
+      list.append(...result.steps.map(step => { const item = element('li'); item.append(element('strong', TOOL_NAMES[step.tool] || step.tool), ': ' + describe(step.result)); return item; }));
+      middle.append(details);
+      if (result.label === REVIEW) {
+        right.append(element('p', 'Your decision', 'muted'));
+        const row = element('div', null, 'bar');
+        for (const label of agent.labels) { const button = element('button', label, 'light'); button.onclick = async () => { await call(`/api/results/${agent.agent_id}/${lead.lead_id}/review`, 'POST', {label}); refresh(); }; row.append(button); }
+        right.append(row);
+      } else if (result.decided_by !== 'agent') right.append(element('p', `Decided by a ${result.decided_by === 'rule' ? 'safety rule' : 'person'}`, 'muted'));
+      else if (result.action !== 'no_action') {
+        right.append(element('p', 'Suggested action', 'muted'), element('p', options.actions[result.action]));
+        if (result.action_approved) right.append(element('p', 'Approved. In this demo, nothing is sent.', 'muted'));
+        else { const button = element('button', 'Approve', 'light'); button.style.marginTop = '6px'; button.onclick = async () => { await call(`/api/results/${agent.agent_id}/${lead.lead_id}/approve`, 'POST'); refresh(); }; right.append(button); }
+      }
+    } else if (!task) {
+      middle.append(element('p', lead.message || 'No message', 'muted'));
+      const button = element('button', 'Classify', 'light'); button.onclick = async () => { await call(`/api/agents/${agent.agent_id}/run`, 'POST', {lead_ids: [lead.lead_id]}); refresh(); }; right.append(button);
+    }
+    if (result && !task) { const again = element('button', 'Classify again', 'text'); again.onclick = async () => { await call(`/api/agents/${agent.agent_id}/run`, 'POST', {lead_ids: [lead.lead_id]}); refresh(); }; middle.append(again); }
+    card.append(left, middle, right); return card;
+  }));
+}
+
+function drawData() {
+  byId('data').tHead.rows[0].replaceChildren(...Object.values(COLUMN_NAMES).map(name => element('th', name)), element('th'));
+  byId('data').tBodies[0].replaceChildren(...state.leads.map(lead => {
+    const row = element('tr');
+    for (const [column, name] of Object.entries(COLUMN_NAMES)) {
+      const cell = element('td'); let input;
+      if (column === 'already_customer') input = choices(element('select'), [['0', 'no'], ['1', 'yes']], String(lead[column]));
+      else { input = element(['company', 'contact_role', 'message', 'what_it_does'].includes(column) ? 'textarea' : 'input'); if (input.tagName === 'TEXTAREA') { input.rows = 3; cell.style.minWidth = column === 'message' ? '230px' : '170px'; } else if (!(column in NUMBERS)) cell.style.minWidth = '150px';
+        input.value = column in NUMBERS && lead[column] !== null ? formatNumber(lead[column]) : lead[column] ?? ''; if (column in NUMBERS) input.inputMode = 'numeric'; }
+      input.setAttribute('aria-label', `${name} of ${lead.company}`);
+      input.onchange = () => saveCell(lead, column, input);
+      cell.append(input); row.append(cell);
+    }
+    const cell = element('td'), remove = element('button', 'Delete', 'text'); remove.onclick = async () => { await call(`/api/leads/${lead.lead_id}`, 'DELETE'); refresh(true); }; cell.append(remove); row.append(cell);
+    return row;
+  }));
+}
+async function saveCell(lead, column, input) {
+  let value = input.value.trim() || null;
+  try {
+    if (column in NUMBERS && value !== null) {
+      value = value.replace(/[,\s$]/g, '');
+      if (!/^\d+$/.test(value) || Number(value) < NUMBERS[column]) throw new Error(`${COLUMN_NAMES[column]} must be a whole number, ${NUMBERS[column]} or more.`);
+    }
+    if (column.startsWith('trial_') && value === null) value = 0;
+    if (column in NUMBERS && value !== null) value = Number(value);
+    if (column === 'already_customer') value = value === '1';
+    const {lead_id, version, ...fields} = lead;
+    await call(`/api/leads/${lead_id}`, 'PUT', {...fields, already_customer: Boolean(fields.already_customer), [column]: value});
+    lead[column] = value; input.classList.remove('invalid'); byId('data-error').textContent = ''; if (column in NUMBERS && value !== null) input.value = formatNumber(value);
+  } catch (error) { input.classList.add('invalid'); byId('data-error').textContent = error.message + ' The value was not saved.'; }
+}
+
+function addRule(rule) {
+  const row = element('div', null, 'rule'), selects = [['column', ruleColumns()], ['comparison', options.comparisons.map(c => [c, c])], ['value'], ['effect', options.effects.map(e => [e, e])], ['label', [...agentLabels(), REVIEW].map(l => [l, l])]];
+  for (const [name, values] of selects) { const input = values ? choices(element('select'), values, rule?.[name]) : element('input'); if (!values) { input.value = rule?.value ?? ''; input.placeholder = 'value'; } input.dataset.name = name; input.setAttribute('aria-label', name); row.append(input); }
+  const remove = element('button', '×', 'text'); remove.type = 'button'; remove.setAttribute('aria-label', 'Remove the rule'); remove.onclick = () => row.remove(); row.append(remove); byId('rules').append(row);
+}
+const writtenQuestions = () => [...byId('questions').children].map(row => ({name: row.children[0].value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''), question: row.children[1].value.trim()}));
+const ruleColumns = () => [...Object.entries(COLUMN_NAMES), ...writtenQuestions().filter(q => q.name).map(q => [q.name, 'Answer: ' + nameColumn(q.name)])];
+// The rules offer the questions as they are written now. A rule whose question was renamed has to be chosen again.
+function updateRuleColumns() { for (const select of byId('rules').querySelectorAll('[data-name=column]')) choices(select, ruleColumns(), select.value); }
+function addQuestion(question) {
+  const row = element('div', null, 'rule question'), name = element('input'), text = element('input'), remove = element('button', '×', 'text');
+  name.value = question ? nameColumn(question.name) : ''; name.placeholder = 'Short name'; name.maxLength = 60; name.setAttribute('aria-label', 'Short name of the question'); name.onchange = updateRuleColumns;
+  text.value = question?.question ?? ''; text.placeholder = 'Question with a yes or no answer'; text.maxLength = 400; text.setAttribute('aria-label', 'Question');
+  remove.type = 'button'; remove.setAttribute('aria-label', 'Remove the question'); remove.onclick = () => { row.remove(); updateRuleColumns(); };
+  row.append(name, text, remove); byId('questions').append(row);
+}
+const agentLabels = () => byId('agent-form').labels.value.split(',').map(l => l.trim()).filter(Boolean);
+function editAgent(agent) {
+  editedAgent = agent.agent_id ?? null; const form = byId('agent-form');
+  form.name.value = agent.name; form.prompt.value = agent.prompt; form.labels.value = agent.labels.join(', '); form.runs_on_new_leads.checked = Boolean(agent.runs_on_new_leads);
+  byId('tool-choices').replaceChildren(...Object.entries(options.tools).map(([name, description]) => { const label = element('label', null, 'check'), box = element('input'); box.type = 'checkbox'; box.name = 'tool'; box.value = name; box.checked = agent.tools.includes(name); label.append(box, description); return label; }));
+  byId('questions').replaceChildren(); agent.questions.forEach(addQuestion); byId('rules').replaceChildren(); agent.rules.forEach(addRule); byId('agent-error').textContent = byId('saved').textContent = ''; byId('delete-agent').hidden = editedAgent === null; drawAgentList();
+}
+function drawAgentList() {
+  const buttons = state.agents.map(agent => { const button = element('button', agent.name, agent.agent_id === editedAgent ? 'main' : 'light'); button.onclick = () => editAgent(agent); return button; });
+  const create = element('button', 'New agent', editedAgent === null ? 'main' : 'light'); create.onclick = () => editAgent({name: '', prompt: '', labels: ['GOOD', 'BAD'], tools: ['read_lead'], questions: [], rules: []});
+  byId('agent-list').replaceChildren(...buttons, create);
+}
+byId('agent-form').onsubmit = async event => {
+  event.preventDefault(); const form = event.target; byId('agent-error').textContent = '';
+  const agent = {name: form.name.value, prompt: form.prompt.value, labels: agentLabels(), runs_on_new_leads: form.runs_on_new_leads.checked, tools: [...form.querySelectorAll('[name=tool]:checked')].map(box => box.value), questions: writtenQuestions(),
+    rules: [...byId('rules').children].map(row => Object.fromEntries([...row.querySelectorAll('[data-name]')].map(input => [input.dataset.name, input.value])))};
+  try {
+    if (!agent.tools.length) throw new Error('Choose at least one thing the agent can read.');
+    if (editedAgent === null) editedAgent = (await call('/api/agents', 'POST', agent)).agent_id; else await call(`/api/agents/${editedAgent}`, 'PUT', agent);
+    const savedId = editedAgent; await refresh(true); byId('agent-choice').value = savedId; editAgent(state.agents.find(a => a.agent_id === savedId)); byId('saved').textContent = 'Saved. Use it in Classify.'; drawResults();
+  } catch (error) { byId('agent-error').textContent = error.message; }
+};
+byId('add-question').onclick = () => addQuestion();
+byId('add-rule').onclick = () => addRule();
+byId('delete-agent').onclick = async () => { await call(`/api/agents/${editedAgent}`, 'DELETE'); editedAgent = null; await refresh(true); if (state.agents.length) editAgent(state.agents[0]); };
+byId('add-lead').onclick = async () => { await call('/api/leads', 'POST', {company: 'New company', what_it_does: 'Online store', country: 'United States', employees: 50}); await refresh(true); byId('data').tBodies[0].lastElementChild.querySelector('input').focus(); };
+byId('reset').onclick = async () => { await call('/api/reset', 'POST'); await refresh(true); editAgent(state.agents[0]); };
+byId('run').onclick = async () => { await call(`/api/agents/${chosenAgent().agent_id}/run`, 'POST', {}); refresh(); };
+byId('stop').onclick = async () => { await call('/api/stop', 'POST'); refresh(); };
+byId('agent-choice').onchange = drawResults;
+function openTab(name) { for (const button of document.querySelectorAll('nav button')) { button.setAttribute('aria-selected', button.dataset.tab === name); byId(button.dataset.tab).hidden = button.dataset.tab !== name; } if (name === 'database') drawData(); location.hash = name; }
+document.querySelectorAll('nav button').forEach(button => button.onclick = () => openTab(button.dataset.tab));
+
+async function refresh(everything) {
+  let fresh; try { fresh = await call('/api/state'); } catch { byId('progress').textContent = 'The application is not answering.'; return; }
+  const text = JSON.stringify(fresh); if (text === lastState && !everything) return;
+  lastState = text; state = fresh;
+  choices(byId('agent-choice'), state.agents.map(a => [a.agent_id, a.name]), Number(byId('agent-choice').value) || undefined);
+  drawResults(); drawAgentList(); if (everything) drawData();
+}
+(async () => { options = await call('/api/options'); byId('model').textContent = `Model: ${options.model}`; byId('fixed').textContent = options.fixed_instructions.replace('{tools}', '(the ones chosen above)').replace('{labels}', '(the ones above)');
+  await refresh(true); if (state.agents.length) editAgent(state.agents[0]); openTab(['database', 'agents'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'classify'); setInterval(refresh, 1500); })();
+</script>
+</body>
+</html>

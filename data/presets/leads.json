@@ -1,0 +1,98 @@
+[
+  {
+    "company": "Willow & Pine Candles",
+    "what_it_does": "Handmade candles, online shop",
+    "contact_role": "Operations Manager",
+    "employees": 24,
+    "annual_revenue_usd": 3200000,
+    "country": "United States",
+    "message": "We get 300 e-mails a week and lose track of them. Can we see a demo?",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Trailhead Outfitters",
+    "what_it_does": "Outdoor clothing, 12 stores and a website",
+    "contact_role": "Head of Customer Care",
+    "employees": 210,
+    "annual_revenue_usd": 48000000,
+    "country": "Canada",
+    "message": null,
+    "trial_tickets_answered": 64,
+    "trial_teammates_invited": 5,
+    "already_customer": false
+  },
+  {
+    "company": "Patel & Moore LLP",
+    "what_it_does": "Law firm",
+    "contact_role": "Office Manager",
+    "employees": 45,
+    "annual_revenue_usd": 9000000,
+    "country": "United Kingdom",
+    "message": "Looking for a better shared inbox.",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Fern & Fable",
+    "what_it_does": "Online bookstore for children",
+    "contact_role": "Co-founder",
+    "employees": null,
+    "annual_revenue_usd": null,
+    "country": "Ireland",
+    "message": "We are a team of 18 and our inbox is chaos before Christmas.",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Copper Kettle Coffee",
+    "what_it_does": "Coffee roaster, sells beans online",
+    "contact_role": "Customer Experience Manager",
+    "employees": null,
+    "annual_revenue_usd": null,
+    "country": "United States",
+    "message": "Do you integrate with Shopify?",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Casa Lumina",
+    "what_it_does": "Lamps and home decor, online store",
+    "contact_role": "E-commerce Manager",
+    "employees": 60,
+    "annual_revenue_usd": 7500000,
+    "country": "Brazil",
+    "message": "Do you support Portuguese?",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Northgate University",
+    "what_it_does": "University",
+    "contact_role": "Student",
+    "employees": null,
+    "annual_revenue_usd": null,
+    "country": "United States",
+    "message": "I am writing my thesis about support software and need some data.",
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": false
+  },
+  {
+    "company": "Maple Street Toys",
+    "what_it_does": "Toy retailer",
+    "contact_role": "IT Manager",
+    "employees": 120,
+    "annual_revenue_usd": 21000000,
+    "country": "Canada",
+    "message": null,
+    "trial_tickets_answered": 0,
+    "trial_teammates_invited": 0,
+    "already_customer": true
+  }
+]

@@ -1,0 +1,129 @@
+[
+  {
+    "name": "Lead qualifier",
+    "prompt": "You qualify leads for Brightdesk. Brightdesk sells customer support software: one inbox for e-mail, chat and social media.\nOur customers are companies that sell physical products to consumers: online stores, retail chains and consumer brands.\n\nUse the first rule that applies:\n1. Already a customer: DISQUALIFIED.\n2. The person does not want the product for their company, for example a student, a job seeker, a journalist or someone selling something to us: DISQUALIFIED.\n3. The company does not sell physical products to consumers, for example a law firm, a clinic, an agency or a software company: DISQUALIFIED.\n4. The country is not United States, Canada, United Kingdom or Ireland: DISQUALIFIED.\n5. Fewer than 10 or more than 500 employees, or annual revenue above 200000000 dollars: DISQUALIFIED.\n6. The number of employees or the country is empty, and it is not in the message either: NEEDS REVIEW.\n7. In the free trial they answered 20 tickets or more and invited 2 teammates or more: PQL.\n8. Anything else is a good company that showed interest: MQL.\n\nAn empty message, an empty revenue and an unused free trial are normal. They are not a reason for NEEDS REVIEW.\n\nThe action depends only on the label: PQL is assign_to_closer, MQL is send_email, DISQUALIFIED and NEEDS REVIEW are no_action.",
+    "labels": [
+      "MQL",
+      "PQL",
+      "DISQUALIFIED"
+    ],
+    "tools": [
+      "read_lead",
+      "read_trial_usage",
+      "check_customer"
+    ],
+    "runs_on_new_leads": true,
+    "questions": [
+      {
+        "name": "sells_physical_products",
+        "question": "Does the company sell physical products to consumers? A store, a retailer or a consumer brand: yes. A service, a clinic, a law firm, an agency, a school or software: no."
+      },
+      {
+        "name": "student_or_seller",
+        "question": "Is the contact a student, a job seeker, a journalist, or someone trying to sell their own services to us?"
+      },
+      {
+        "name": "size_or_country_missing",
+        "question": "Is the size of the team or the country impossible to know from the columns and from the message?"
+      },
+      {
+        "name": "used_the_trial_seriously",
+        "question": "Did they answer 20 trial tickets or more, and also invite 2 teammates or more?"
+      }
+    ],
+    "rules": [
+      {
+        "column": "already_customer",
+        "comparison": "is one of",
+        "value": "yes",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "country",
+        "comparison": "is not one of",
+        "value": "United States, Canada, United Kingdom, Ireland",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "employees",
+        "comparison": "is less than",
+        "value": "10",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "employees",
+        "comparison": "is more than",
+        "value": "500",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "annual_revenue_usd",
+        "comparison": "is more than",
+        "value": "200000000",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "trial_tickets_answered",
+        "comparison": "is less than",
+        "value": "20",
+        "effect": "cannot be",
+        "label": "PQL"
+      },
+      {
+        "column": "trial_teammates_invited",
+        "comparison": "is less than",
+        "value": "2",
+        "effect": "cannot be",
+        "label": "PQL"
+      },
+      {
+        "column": "sells_physical_products",
+        "comparison": "is one of",
+        "value": "no",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "student_or_seller",
+        "comparison": "is one of",
+        "value": "yes",
+        "effect": "must be",
+        "label": "DISQUALIFIED"
+      },
+      {
+        "column": "size_or_country_missing",
+        "comparison": "is one of",
+        "value": "yes",
+        "effect": "must be",
+        "label": "NEEDS REVIEW"
+      },
+      {
+        "column": "used_the_trial_seriously",
+        "comparison": "is one of",
+        "value": "yes",
+        "effect": "must be",
+        "label": "PQL"
+      }
+    ]
+  },
+  {
+    "name": "Message sorter",
+    "prompt": "You sort the messages that arrive at Brightdesk, a company that sells customer support software.\n\nChoose the label by what the person wants:\n- SALES: wants to see, try or buy the product, or asks about prices or features.\n- OTHER: a student, a job seeker, a journalist or someone selling something to us.\n- NO MESSAGE: the message is empty.\n\nSuggested action: message_sales for SALES, no_action for the others.",
+    "labels": [
+      "SALES",
+      "OTHER",
+      "NO MESSAGE"
+    ],
+    "tools": [
+      "read_lead"
+    ],
+    "runs_on_new_leads": false,
+    "questions": [],
+    "rules": []
+  }
+]

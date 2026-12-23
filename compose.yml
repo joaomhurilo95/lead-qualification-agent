@@ -1,0 +1,29 @@
+name: lead-qualification-agent
+
+services:
+  app:                      # the page, the database (one SQLite file) and the agents
+    build: .
+    ports: ["127.0.0.1:${PAGE_PORT:-8000}:8000"]
+    environment:
+      DATABASE_FILE: /database/playground.db
+      MODEL_ADDRESS: ${MODEL_ADDRESS:-http://model:8080/v1}
+      MODEL_NAME: ${MODEL_NAME:-qwen3.5-2b}
+      MODEL_KEY: ${MODEL_KEY:-}
+      WEBHOOK_KEY: ${WEBHOOK_KEY:-demo-key}
+    volumes: ["database:/database"]
+    restart: unless-stopped
+
+  model:                    # the AI model runs here, on this computer: no key and no cost
+    image: ghcr.io/ggml-org/llama.cpp:server-b13597
+    # Downloads the model on the first run only. The page opens before that, and shows that it is waiting.
+    command: -hf ${LOCAL_MODEL:-unsloth/Qwen3.5-2B-GGUF:Q4_K_M} --no-mmproj --jinja --reasoning-budget 0 -c 8192 -np 1 -t ${MODEL_CORES:-4}
+    # Limits, so the computer stays usable while the model works. More cores answer a little faster.
+    cpus: ${MODEL_CORES:-4}
+    mem_limit: 4g
+    environment: {LLAMA_CACHE: /models}
+    volumes: ["model-files:/models"]
+    restart: unless-stopped
+
+volumes:
+  database:
+  model-files:
