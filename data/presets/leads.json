@@ -39,10 +39,10 @@
     "company": "Fern & Fable",
     "what_it_does": "Online bookstore for children",
     "contact_role": "Co-founder",
-    "employees": null,
-    "annual_revenue_usd": null,
+    "employees": 18,
+    "annual_revenue_usd": 2100000,
     "country": "Ireland",
-    "message": "We are a team of 18 and our inbox is chaos before Christmas.",
+    "message": "Our inbox is chaos before Christmas.",
     "trial_tickets_answered": 0,
     "trial_teammates_invited": 0,
     "already_customer": false

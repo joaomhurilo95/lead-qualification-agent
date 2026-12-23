@@ -25,7 +25,7 @@ it on your own computer, change the instructions and the data, and see how the a
 
 ## Try it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), about @@DISK@@ GB of disk and 4 GB of free memory.
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), about 4 GB of disk and 4 GB of free memory.
 There is no account, no key and no cost: the AI model runs on your computer.
 
 ```bash
@@ -130,6 +130,7 @@ tests/                53 tests, with a pretend model
 ## Limits
 
 - It is a demo for one computer: the page has no login and only opens on your own machine.
+- When the size of a company is only in the message, and not in its column, this model usually asks for a person.
 - A small model makes mistakes, and it is slower without a graphics card. The safety rules catch wrong numbers and
   countries, but not a wrong reading of what a company does.
 
