@@ -1,7 +1,7 @@
 [
   {
     "name": "Lead qualifier",
-    "prompt": "You qualify leads for Brightdesk. Brightdesk sells customer support software: one inbox for e-mail, chat and social media.\nOur customers are companies that sell physical products to consumers: online stores, retail chains and consumer brands.\n\nUse the first rule that applies:\n1. Already a customer: DISQUALIFIED.\n2. The person does not want the product for their company, for example a student, a job seeker, a journalist or someone selling something to us: DISQUALIFIED.\n3. The company does not sell physical products to consumers, for example a law firm, a clinic, an agency or a software company: DISQUALIFIED.\n4. The country is not United States, Canada, United Kingdom or Ireland: DISQUALIFIED.\n5. Fewer than 10 or more than 500 employees, or annual revenue above 200000000 dollars: DISQUALIFIED.\n6. The number of employees or the country is empty, and it is not in the message either: NEEDS REVIEW.\n7. In the free trial they answered 20 tickets or more and invited 2 teammates or more: PQL.\n8. Anything else is a good company that showed interest: MQL.\n\nAn empty message, an empty revenue and an unused free trial are normal. They are not a reason for NEEDS REVIEW.\n\nThe action depends only on the label: PQL is assign_to_closer, MQL is send_email, DISQUALIFIED and NEEDS REVIEW are no_action.",
+    "prompt": "You qualify leads for Brightdesk. Brightdesk sells customer support software: one inbox for e-mail, chat and social media.\nOur customers are companies that sell physical products to consumers: online stores, retail chains and consumer brands.\n\nUse the first rule that applies:\n1. Already a customer: DISQUALIFIED.\n2. The person does not want the product for their company, for example a student, a job seeker, a journalist or someone selling something to us: DISQUALIFIED.\n3. The company does not sell physical products to consumers, for example a law firm, a clinic, an agency or a software company: DISQUALIFIED.\n4. The country is not United States, Canada, United Kingdom or Ireland: DISQUALIFIED.\n5. Fewer than 10 or more than 500 employees, or annual revenue above 200000000 dollars: DISQUALIFIED.\n6. The number of employees or the country is not informed: NEEDS REVIEW.\n7. In the free trial they answered 20 tickets or more and invited 2 teammates or more: PQL.\n8. Anything else is a good company that showed interest: MQL.\n\nAn empty message, an empty revenue and an unused free trial are normal. They are not a reason for NEEDS REVIEW.\n\nThe action depends only on the label: PQL is assign_to_closer, MQL is send_email, DISQUALIFIED and NEEDS REVIEW are no_action.",
     "labels": [
       "MQL",
       "PQL",
@@ -21,10 +21,6 @@
       {
         "name": "student_or_seller",
         "question": "Is the contact a student, a job seeker, a journalist, or someone trying to sell their own services to us?"
-      },
-      {
-        "name": "size_or_country_missing",
-        "question": "Is the size of the team or the country impossible to know from the columns and from the message?"
       },
       {
         "name": "used_the_trial_seriously",
@@ -96,9 +92,16 @@
         "label": "DISQUALIFIED"
       },
       {
-        "column": "size_or_country_missing",
-        "comparison": "is one of",
-        "value": "yes",
+        "column": "employees",
+        "comparison": "is empty",
+        "value": "",
+        "effect": "must be",
+        "label": "NEEDS REVIEW"
+      },
+      {
+        "column": "country",
+        "comparison": "is empty",
+        "value": "",
         "effect": "must be",
         "label": "NEEDS REVIEW"
       },

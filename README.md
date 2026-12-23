@@ -130,7 +130,7 @@ tests/                53 tests, with a pretend model
 ## Limits
 
 - It is a demo for one computer: the page has no login and only opens on your own machine.
-- When the size of a company is only in the message, and not in its column, this model usually asks for a person.
+- When the size of a company is only in the message, and not in its column, the lead goes to a person.
 - A small model makes mistakes, and it is slower without a graphics card. The safety rules catch wrong numbers and
   countries, but not a wrong reading of what a company does.
 

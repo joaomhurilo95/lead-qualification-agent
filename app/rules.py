@@ -10,6 +10,7 @@ COMPARISONS = {
     "is not one of": lambda content, value: normalize(content) not in split_list(value),
 }
 NUMBER_COMPARISONS = ("is less than", "is more than")
+IS_EMPTY = "is empty"
 EFFECTS = ("must be", "cannot be")
 
 
@@ -23,15 +24,18 @@ def split_list(value: str) -> list[str]:
 
 def rule_as_sentence(rule: dict) -> str:
     column = rule["column"].replace("_", " ")
-    return f"when {column} {rule['comparison']} {rule['value']}, the answer {rule['effect']} {rule['label']}"
+    condition = rule["comparison"] if rule["comparison"] == IS_EMPTY else f"{rule['comparison']} {rule['value']}"
+    return f"when {column} {condition}, the answer {rule['effect']} {rule['label']}"
 
 
 def rule_applies(rule: dict, facts: dict) -> bool:
-    """A rule about an empty cell, or about a question without an answer, does not apply."""
+    """An empty cell, or a question without an answer, only matters to the rules that look for it."""
     content = facts.get(rule["column"])
     if rule["column"] == "already_customer":
         content = "yes" if content else "no"
-    return content is not None and COMPARISONS[rule["comparison"]](content, rule["value"])
+    if rule["comparison"] == IS_EMPTY:
+        return rule["column"] in facts and content in (None, "")
+    return content not in (None, "") and COMPARISONS[rule["comparison"]](content, rule["value"])
 
 
 def find_forbidden_labels(rules: list[dict], facts: dict) -> dict:

@@ -23,7 +23,7 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;colo
 td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}#data td{min-width:92px}
 input,select,textarea{width:100%;padding:7px 9px;border:1px solid #C9C6BE;border-radius:7px;font:inherit;background:#fff;color:inherit}
 #data input,#data textarea,#data select{border-color:transparent;resize:none}#data td:hover input,#data td:hover textarea,#data td:hover select{border-color:#C9C6BE}
-input[type=checkbox]{width:auto;margin-right:8px}.invalid{border-color:#B3261E!important;background:#FDF0EE}
+input[type=checkbox]{width:auto;margin-right:8px}input:disabled{background:var(--paper);border-color:var(--line)}.invalid{border-color:#B3261E!important;background:#FDF0EE}
 label.field{display:block;font-weight:600;margin-top:14px}label.field small{font-weight:400;color:var(--muted)}label.check{display:block;margin:5px 0}
 :focus-visible{outline:3px solid #7FA6CC;outline-offset:1px}.error{color:#B3261E;font-weight:600}
 .tag{display:inline-block;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:#ECEBE6;color:#4A4D52}
@@ -186,6 +186,8 @@ async function saveCell(lead, column, input) {
 function addRule(rule) {
   const row = element('div', null, 'rule'), selects = [['column', ruleColumns()], ['comparison', options.comparisons.map(c => [c, c])], ['value'], ['effect', options.effects.map(e => [e, e])], ['label', [...agentLabels(), REVIEW].map(l => [l, l])]];
   for (const [name, values] of selects) { const input = values ? choices(element('select'), values, rule?.[name]) : element('input'); if (!values) { input.value = rule?.value ?? ''; input.placeholder = 'value'; } input.dataset.name = name; input.setAttribute('aria-label', name); row.append(input); }
+  const [, comparison, value] = row.children, showValue = () => { value.disabled = comparison.value === 'is empty'; if (value.disabled) value.value = ''; };
+  comparison.onchange = showValue; showValue();
   const remove = element('button', '×', 'text'); remove.type = 'button'; remove.setAttribute('aria-label', 'Remove the rule'); remove.onclick = () => row.remove(); row.append(remove); byId('rules').append(row);
 }
 const writtenQuestions = () => [...byId('questions').children].map(row => ({name: row.children[0].value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''), question: row.children[1].value.trim()}));

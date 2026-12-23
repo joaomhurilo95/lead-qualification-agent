@@ -11,7 +11,7 @@ from app.tools import describe_tools
 AGENT = json.loads((PRESETS_FOLDER / "agents.json").read_text(encoding="utf-8"))[0]
 LEAD = {"company": "Candle Shop", "what_it_does": "Online store", "contact_role": "Owner", "employees": 24, "annual_revenue_usd": 3_000_000,
         "country": "United States", "message": "Can we see a demo?", "trial_tickets_answered": 0, "trial_teammates_invited": 0, "already_customer": 0}
-FACTS = {"sells_physical_products": "yes", "student_or_seller": "no", "size_or_country_missing": "no", "used_the_trial_seriously": "no"}
+FACTS = {"sells_physical_products": "yes", "student_or_seller": "no", "used_the_trial_seriously": "no"}
 READ_EVERYTHING = ["read_lead", "read_trial_usage", "check_customer"]
 SERIOUS_TRIAL = {"trial_tickets_answered": 20, "trial_teammates_invited": 2}
 
@@ -60,7 +60,7 @@ def test_wrong_answers_go_to_a_person(label, changes):
 
 
 @pytest.mark.parametrize("label, changes", [
-    ("MQL", {"employees": 10}), ("MQL", {"employees": 500}), ("MQL", {"country": " united states "}), ("MQL", {"employees": None, "annual_revenue_usd": None}),
+    ("MQL", {"employees": 10}), ("MQL", {"employees": 500}), ("MQL", {"country": " united states "}), ("MQL", {"annual_revenue_usd": None}),
     ("PQL", SERIOUS_TRIAL), ("DISQUALIFIED", {"already_customer": 1}), ("DISQUALIFIED", {}),
 ])
 def test_answers_inside_the_rules_pass(label, changes):
@@ -68,7 +68,7 @@ def test_answers_inside_the_rules_pass(label, changes):
 
 
 @pytest.mark.parametrize("changes, facts, required_label", [
-    ({}, {"sells_physical_products": "no"}, "DISQUALIFIED"), ({}, {"student_or_seller": "yes"}, "DISQUALIFIED"), ({}, {"size_or_country_missing": "yes"}, "NEEDS REVIEW"),
+    ({}, {"sells_physical_products": "no"}, "DISQUALIFIED"), ({}, {"student_or_seller": "yes"}, "DISQUALIFIED"), ({"employees": None}, {}, "NEEDS REVIEW"), ({"country": ""}, {}, "NEEDS REVIEW"), ({"employees": None}, {"student_or_seller": "yes"}, "DISQUALIFIED"),
     (SERIOUS_TRIAL, {"used_the_trial_seriously": "yes"}, "PQL"),
     (SERIOUS_TRIAL, {"used_the_trial_seriously": "yes", "sells_physical_products": "no"}, "DISQUALIFIED"),      # the first rule wins
     ({}, {"used_the_trial_seriously": "yes"}, None),        # the numbers forbid PQL, so a wrong yes changes nothing

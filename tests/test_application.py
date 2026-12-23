@@ -27,7 +27,7 @@ def answer_everything(label):
     def model(messages, tools):
         read = [message for message in messages if message["role"] == "tool"]
         name = tools[len(read)]["function"]["name"]
-        facts = {question["name"]: "yes" for question in task["agent"]["questions"]} | {"used_the_trial_seriously": "no", "student_or_seller": "no", "size_or_country_missing": "no"}
+        facts = {question["name"]: "yes" for question in task["agent"]["questions"]} | {"used_the_trial_seriously": "no", "student_or_seller": "no"}
         arguments = json.dumps({"submit_answer": {"label": label, "action": "no_action", "explanation": "ok"}, "answer_questions": facts}.get(name, {}))
         return {"choices": [{"message": {"tool_calls": [{"id": "1", "function": {"name": name, "arguments": arguments}}]}}]}
     task = database.take_next_task()
@@ -85,7 +85,7 @@ def test_agents_can_be_created_changed_and_deleted(client):
     assert client.post("/api/agents", json=agent | {"questions": [question], "rules": [rule_with_question]}).status_code == 200
     for change in ({"rules": [rule_with_question]}, {"questions": [question, question]}, {"questions": [question | {"name": "country"}]}, {"questions": [question | {"name": "because"}]}, {"questions": [question | {"name": "Has stores"}]},
                    {"labels": ["ONE"]}, {"tools": []}, {"tools": ["send_money"]}, {"prompt": " "}, {"labels": ["A", "NEEDS REVIEW"]}, {"rules": [rule]},
-                   {"rules": [rule | {"column": "employees", "value": "many"}]}, {"rules": [rule | {"column": "employees", "label": "OTHER"}]}):
+                   {"rules": [rule | {"column": "employees", "value": "many"}]}, {"rules": [rule | {"column": "employees", "value": " "}]}, {"rules": [rule | {"column": "employees", "label": "OTHER"}]}):
         assert client.post("/api/agents", json=agent | change).status_code == 422, change
 
 

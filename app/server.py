@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from app import database
 from app.agent import FIXED_INSTRUCTIONS
-from app.rules import COMPARISONS, EFFECTS, NUMBER_COMPARISONS
+from app.rules import COMPARISONS, EFFECTS, IS_EMPTY, NUMBER_COMPARISONS
 from app.settings import LEAD_COLUMNS, MODEL_NAME, WEBHOOK_KEY
 from app.tools import ACTIONS, NEEDS_REVIEW, TOOLS
 from app.worker import model_status, start_worker
@@ -51,13 +51,15 @@ class Question(BaseModel):
 
 class Rule(BaseModel):
     column: ShortText        # a column of the lead, or the name of a question
-    comparison: Literal[tuple(COMPARISONS)]
-    value: ShortText
+    comparison: Literal[(*COMPARISONS, IS_EMPTY)]
+    value: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
     effect: Literal[EFFECTS]
     label: ShortText
 
     @model_validator(mode="after")
-    def check_number(self):
+    def check_value(self):
+        if self.comparison != IS_EMPTY and not self.value:
+            raise ValueError("a safety rule needs a value to compare with")
         if self.comparison in NUMBER_COMPARISONS:
             if self.column not in ("employees", "annual_revenue_usd", "trial_tickets_answered", "trial_teammates_invited"):
                 raise ValueError(f"'{self.comparison}' only works with columns of numbers")
@@ -124,7 +126,7 @@ def read_state() -> dict:
 def read_options() -> dict:
     return {
         "model": MODEL_NAME, "tools": {name: description for name, (description, _) in TOOLS.items()}, "actions": ACTIONS,
-        "comparisons": list(COMPARISONS), "effects": EFFECTS, "columns": LEAD_COLUMNS, "fixed_instructions": FIXED_INSTRUCTIONS.strip("-\n"),
+        "comparisons": [*COMPARISONS, IS_EMPTY], "effects": EFFECTS, "columns": LEAD_COLUMNS, "fixed_instructions": FIXED_INSTRUCTIONS.strip("-\n"),
     }
 
 
