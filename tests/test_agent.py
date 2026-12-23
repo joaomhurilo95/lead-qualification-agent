@@ -9,6 +9,7 @@ from app.settings import MAXIMUM_TEXT_LENGTH, PRESETS_FOLDER
 from app.tools import describe_tools
 
 AGENT = json.loads((PRESETS_FOLDER / "agents.json").read_text(encoding="utf-8"))[0]
+OPEN_AGENT = AGENT | {"rules": AGENT["rules"][:-1]}        # without the last rule, some leads are left for the model to decide
 LEAD = {"company": "Candle Shop", "what_it_does": "Online store", "contact_role": "Owner", "employees": 24, "annual_revenue_usd": 3_000_000,
         "country": "United States", "message": "Can we see a demo?", "trial_tickets_answered": 0, "trial_teammates_invited": 0, "already_customer": 0}
 FACTS = {"sells_physical_products": "yes", "student_or_seller": "no", "used_the_trial_seriously": "no"}
@@ -34,8 +35,8 @@ def run_script(calls, lead=LEAD, agent=AGENT):
     return run_agent(agent, lead, ask=scripted_model)
 
 
-def run_answers(*answers, lead=LEAD, **facts):
-    return run_script([*map(call, READ_EVERYTHING), call("answer_questions", **FACTS | facts), *answers], lead)
+def run_answers(*answers, lead=LEAD, agent=AGENT, **facts):
+    return run_script([*map(call, READ_EVERYTHING), call("answer_questions", **FACTS | facts), *answers], lead, agent)
 
 
 def test_accepted_answer():
@@ -54,7 +55,7 @@ def test_agent_can_correct_a_refused_answer():
     ("SEND MONEY", {}),
 ])
 def test_wrong_answers_go_to_a_person(label, changes):
-    result = run_answers(answer(label, "assign_to_closer"), lead=LEAD | changes)
+    result = run_answers(answer(label, "assign_to_closer"), lead=LEAD | changes, agent=OPEN_AGENT)
     assert (result["label"], result["action"]) == ("NEEDS REVIEW", "no_action")
     assert "refused" in result["review_reason"]
 
@@ -64,21 +65,24 @@ def test_wrong_answers_go_to_a_person(label, changes):
     ("PQL", SERIOUS_TRIAL), ("DISQUALIFIED", {"already_customer": 1}), ("DISQUALIFIED", {}),
 ])
 def test_answers_inside_the_rules_pass(label, changes):
-    assert run_answers(answer(label), lead=LEAD | changes)["label"] == label
+    assert run_answers(answer(label), lead=LEAD | changes, agent=OPEN_AGENT)["label"] == label
 
 
 @pytest.mark.parametrize("changes, facts, required_label", [
     ({}, {"sells_physical_products": "no"}, "DISQUALIFIED"), ({}, {"student_or_seller": "yes"}, "DISQUALIFIED"), ({"employees": None}, {}, "NEEDS REVIEW"), ({"country": ""}, {}, "NEEDS REVIEW"), ({"employees": None}, {"student_or_seller": "yes"}, "DISQUALIFIED"),
     (SERIOUS_TRIAL, {"used_the_trial_seriously": "yes"}, "PQL"),
     (SERIOUS_TRIAL, {"used_the_trial_seriously": "yes", "sells_physical_products": "no"}, "DISQUALIFIED"),      # the first rule wins
-    ({}, {"used_the_trial_seriously": "yes"}, None),        # the numbers forbid PQL, so a wrong yes changes nothing
-    ({}, {}, None),
+    ({}, {"used_the_trial_seriously": "yes"}, "MQL"),        # the numbers forbid PQL, so a wrong yes changes nothing
+    ({}, {}, "MQL"),
 ])
 def test_code_turns_the_facts_into_the_label(changes, facts, required_label):
-    answers = [answer(required_label)] if required_label else [answer("MQL")]
-    result = run_answers(*answers, lead=LEAD | changes, **facts)
-    assert result["steps"][3]["result"].get("label_must_be") == required_label
-    assert result["label"] == (required_label or "MQL")
+    result = run_answers(answer(required_label), lead=LEAD | changes, **facts)
+    assert result["steps"][3]["result"]["label_must_be"] == result["label"] == required_label
+
+
+def test_model_learns_which_labels_are_left():
+    result = run_answers(answer("MQL"), agent=OPEN_AGENT)
+    assert result["steps"][3]["result"]["labels_you_can_use"] == "MQL, DISQUALIFIED, NEEDS REVIEW"
 
 
 @pytest.mark.parametrize("changes", [{"employees": 9}, {"employees": 501}, {"annual_revenue_usd": 1_000_000_000}, {"country": "Brazil"}, {"already_customer": 1}])

@@ -111,6 +111,13 @@
         "value": "yes",
         "effect": "must be",
         "label": "PQL"
+      },
+      {
+        "column": "employees",
+        "comparison": "is more than",
+        "value": "9",
+        "effect": "must be",
+        "label": "MQL"
       }
     ]
   },
