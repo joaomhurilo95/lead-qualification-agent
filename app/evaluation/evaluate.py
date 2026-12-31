@@ -1,7 +1,7 @@
 """Measures the example agent against leads with a known answer.
 
-    python -m evaluation.evaluate                 40 leads kept apart for the final measure
-    python -m evaluation.evaluate --set practice  16 leads used while writing the prompt
+    python -m app.evaluation.evaluate                 40 leads kept apart for the final measure
+    python -m app.evaluation.evaluate --set practice  16 leads used while writing the prompt
 """
 import argparse
 import json
@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from app.agent import run_agent
-from app.settings import MODEL_NAME, PRESETS_FOLDER
+from app.settings import MODEL_NAME, PRESETS_FOLDER, RESULTS_FOLDER
 from app.tools import NEEDS_REVIEW
 
 FOLDER = Path(__file__).parent
@@ -52,7 +52,7 @@ def main() -> None:
         "average_seconds": round(sum(result["seconds"] for result in results) / len(results), 1),
     }
     print(json.dumps(summary, indent=2))
-    (FOLDER / f"results-{arguments.set}.json").write_text(
+    (RESULTS_FOLDER / f"results-{arguments.set}.json").write_text(
         json.dumps({"summary": summary, "leads": results}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

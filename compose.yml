@@ -2,7 +2,7 @@ name: lead-qualification-agent
 
 services:
   app:                      # the page, the database (one SQLite file) and the agents
-    build: .
+    build: {context: ., dockerfile: app/Dockerfile}
     ports: ["127.0.0.1:${PAGE_PORT:-8000}:8000"]
     environment:
       DATABASE_FILE: /database/playground.db

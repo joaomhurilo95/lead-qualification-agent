@@ -3,8 +3,9 @@ import os
 from pathlib import Path
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
-PRESETS_FOLDER = PROJECT_FOLDER / "data" / "presets"
-DATABASE_FILE = Path(os.environ.get("DATABASE_FILE", PROJECT_FOLDER / "data" / "playground.db"))
+PRESETS_FOLDER = PROJECT_FOLDER / "input_data" / "presets"
+RESULTS_FOLDER = PROJECT_FOLDER / "output_data" / "evaluation"
+DATABASE_FILE = Path(os.environ.get("DATABASE_FILE", PROJECT_FOLDER / "output_data" / "playground.db"))
 
 # Any service that follows the OpenAI chat format works here: llama.cpp (the default), Ollama, OpenRouter.
 MODEL_ADDRESS = os.environ.get("MODEL_ADDRESS", "http://localhost:8080/v1")

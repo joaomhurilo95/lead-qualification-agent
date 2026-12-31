@@ -3,4 +3,4 @@ _trabalho/
 .venv/
 __pycache__/
 .pytest_cache/
-data/*.db*
+output_data/*.db*

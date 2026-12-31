@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 RUN useradd --no-create-home player && mkdir /database && chown player /database
 WORKDIR /project
-COPY requirements.txt .
+COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=player . .
 USER player
